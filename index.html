@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Tarif Jalan — Jika PKB Dihapus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,800;0,9..144,900;1,9..144,400;1,9..144,500;1,9..144,700&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0a0908;
+  --surface: #15130f;
+  --surface-2: #1d1a14;
+  --border: #2a2620;
+  --border-bright: #3d3830;
+  --ink: #f4ecd8;
+  --ink-mid: #b8aa90;
+  --ink-dim: #8a7d68;
+  --ink-faint: #574f44;
+
+  --accent: #fbbf24;     /* primary highlight, the "Rp 6,2T" yellow */
+  --motor:  #fbbf24;     /* most numerous → kuning */
+  --mobil:  #60a5fa;     /* middle class → biru */
+  --truk:   #f87171;     /* heavy → merah karang */
+  --bus:    #c4b5fd;     /* public transit → ungu */
+
+  --ok:     #4ade80;
+  --warn:   #f59e0b;
+  --over:   #fb923c;
+
+  --serif: 'Fraunces', Georgia, serif;
+  --sans:  'Manrope', system-ui, sans-serif;
+  --mono:  'JetBrains Mono', ui-monospace, monospace;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 400;
+  line-height: 1.55;
+  min-height: 100vh;
+  padding: 1.5rem 1rem 4rem;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(251,191,36,0.06), transparent 70%),
+    radial-gradient(circle at 1px 1px, rgba(244,236,216,0.025) 1px, transparent 0);
+  background-size: auto, 28px 28px;
+  letter-spacing: -0.005em;
+}
+
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+/* ─── Issue header ─── */
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2.5rem;
+}
+.masthead .filed { color: var(--accent); }
+
+/* ─── Hero ─── */
+.hero { margin-bottom: 3rem; }
+
+.hero .kicker {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+
+.hero h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(2.2rem, 7vw, 4.2rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  margin-bottom: 1.25rem;
+  font-variation-settings: "opsz" 144;
+}
+
+.hero h1 em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.hero h1 .strike {
+  position: relative;
+  display: inline-block;
+}
+.hero h1 .strike::after {
+  content: '';
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: 53%;
+  height: 3px;
+  background: var(--ink-mid);
+  transform: rotate(-3deg);
+  transform-origin: center;
+}
+
+.hero .lede {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-style: italic;
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  color: var(--ink-mid);
+  max-width: 620px;
+  line-height: 1.45;
+  margin-bottom: 1.5rem;
+}
+
+.target-card {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.85rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+}
+.target-card .label {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.target-card .value {
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* ─── Section labels ─── */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding-top: 0.5rem;
+}
+.section-num {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.4rem;
+  color: var(--accent);
+  font-variation-settings: "opsz" 14;
+}
+.section-title {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+  font-weight: 600;
+}
+.section-rule {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+section { margin-bottom: 2.75rem; }
+
+/* ─── Composition (fakta dasar) ─── */
+.composition {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.comp-item {
+  background: var(--surface);
+  padding: 1rem 1.1rem;
+  position: relative;
+}
+.comp-item::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 32px;
+  height: 2px;
+  background: var(--dot, var(--ink-faint));
+}
+.comp-item.motor { --dot: var(--motor); }
+.comp-item.mobil { --dot: var(--mobil); }
+.comp-item.truk  { --dot: var(--truk); }
+.comp-item.bus   { --dot: var(--bus); }
+
+.comp-name {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: 0.4rem;
+}
+.comp-count {
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.comp-count .unit {
+  font-size: 0.7rem;
+  font-style: italic;
+  color: var(--ink-dim);
+  margin-left: 0.2rem;
+  letter-spacing: 0;
+}
+.comp-pct {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--dot, var(--ink-mid));
+  margin-top: 0.35rem;
+  font-weight: 600;
+}
+
+/* ─── Calculator cards ─── */
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.calc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1.25rem 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  position: relative;
+  transition: border-color 0.2s;
+}
+.calc-card::before {
+  content: '';
+  position: absolute;
+  top: -1px; left: -1px; right: -1px;
+  height: 3px;
+  background: var(--dot, var(--ink-faint));
+  border-radius: 6px 6px 0 0;
+}
+.calc-card.motor { --dot: var(--motor); }
+.calc-card.mobil { --dot: var(--mobil); }
+.calc-card.truk  { --dot: var(--truk); }
+.calc-card.bus   { --dot: var(--bus); }
+
+.calc-card:hover { border-color: var(--border-bright); }
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.card-title {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.card-sub {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--ink-dim);
+  margin-top: 0.25rem;
+}
+.card-tag {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--dot);
+  background: color-mix(in srgb, var(--dot) 12%, transparent);
+  padding: 0.2rem 0.5rem;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.input-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.input-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.input-label .lbl {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.input-label .val {
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.input-label .hint {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--ink-dim);
+  font-weight: 400;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  background: var(--border-bright);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+  margin: 4px 0;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink);
+  cursor: grab;
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--ink);
+  transition: transform 0.12s ease;
+}
+input[type="range"]::-webkit-slider-thumb:active { cursor: grabbing; transform: scale(1.25); }
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink);
+  cursor: grab;
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+.calc-card.motor input[type="range"]::-webkit-slider-thumb { background: var(--motor); box-shadow: 0 0 0 1px var(--motor); }
+.calc-card.mobil input[type="range"]::-webkit-slider-thumb { background: var(--mobil); box-shadow: 0 0 0 1px var(--mobil); }
+.calc-card.truk  input[type="range"]::-webkit-slider-thumb { background: var(--truk);  box-shadow: 0 0 0 1px var(--truk); }
+.calc-card.bus   input[type="range"]::-webkit-slider-thumb { background: var(--bus);   box-shadow: 0 0 0 1px var(--bus); }
+.calc-card.motor input[type="range"]::-moz-range-thumb { background: var(--motor); }
+.calc-card.mobil input[type="range"]::-moz-range-thumb { background: var(--mobil); }
+.calc-card.truk  input[type="range"]::-moz-range-thumb { background: var(--truk); }
+.calc-card.bus   input[type="range"]::-moz-range-thumb { background: var(--bus); }
+
+.card-output {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.out {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.out .lbl {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.out .val {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.out .val.muted { color: var(--ink-mid); font-weight: 500; }
+
+/* ─── Presets ─── */
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+.preset-btn {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.55rem 0.9rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--ink-mid);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.preset-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+/* ─── Results panel ─── */
+.results {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1.5rem;
+  display: grid;
+  gap: 1.75rem;
+}
+
+.headline-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+@media (max-width: 600px) {
+  .headline-row { grid-template-columns: 1fr; }
+}
+
+.headline-block .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.4rem;
+}
+.headline-block .row .lbl {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.headline-block .row .pct {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.headline-block .big {
+  font-family: var(--serif);
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-variation-settings: "opsz" 144;
+  margin: 0.15rem 0 0.65rem;
+}
+.headline-block .target-ref {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-dim);
+  margin-bottom: 0.6rem;
+}
+.headline-block .target-ref strong { color: var(--ink-mid); font-weight: 600; }
+
+.progress {
+  height: 6px;
+  background: color-mix(in srgb, var(--ink-faint) 50%, transparent);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+.progress::after {
+  content: '';
+  position: absolute;
+  top: -3px; bottom: -3px;
+  left: 100%;
+  width: 1px;
+  background: var(--ink-mid);
+  opacity: 0.4;
+}
+.progress .fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
+}
+
+/* ─── Composition bar (revenue share) ─── */
+.comp-bar-wrap > .lbl {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: 0.65rem;
+}
+.comp-bar {
+  display: flex;
+  height: 36px;
+  background: var(--surface-2);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 0.9rem;
+  border: 1px solid var(--border);
+}
+.comp-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgba(10,9,8,0.9);
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+.comp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ink-mid);
+}
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+.legend-item .pct {
+  color: var(--ink);
+  font-weight: 700;
+  margin-left: 0.2rem;
+}
+
+/* ─── Verdict ─── */
+.verdict {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  padding: 0.9rem 1.1rem;
+  background: var(--surface-2);
+  border-left: 3px solid var(--ink-faint);
+  color: var(--ink-mid);
+  border-radius: 0 4px 4px 0;
+  transition: border-color 0.3s, color 0.3s;
+}
+.verdict.ok    { border-left-color: var(--ok);   color: var(--ink); }
+.verdict.warn  { border-left-color: var(--warn); color: var(--ink); }
+.verdict.over  { border-left-color: var(--over); color: var(--ink); }
+.verdict strong { font-style: normal; font-weight: 700; color: var(--ink); }
+
+/* ─── Notes ─── */
+.notes {
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--ink-mid);
+  display: grid;
+  gap: 0.75rem;
+}
+.notes .formula {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  padding: 0.85rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.notes .formula .var { color: var(--accent); }
+.notes p strong { color: var(--ink); font-weight: 700; }
+.notes .small { font-size: 0.78rem; color: var(--ink-dim); }
+
+/* ─── Mobile tweaks ─── */
+@media (max-width: 480px) {
+  body { padding: 1rem 0.75rem 3rem; }
+  .hero h1 { font-size: 2.4rem; }
+  .calc-grid { grid-template-columns: 1fr; }
+  .composition { grid-template-columns: 1fr 1fr; }
+  .results { padding: 1.1rem; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Masthead -->
+  <div class="masthead">
+    <span>Analisis Kebijakan Fiskal</span>
+    <span class="filed">#SemuaBisaDihitung</span>
+  </div>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="kicker">Skenario · Penghapusan Pajak Kendaraan Bermotor</div>
+    <h1>
+      Jika <span class="strike">PKB</span> dihapus, <em>berapa tarif jalannya?</em>
+    </h1>
+    <p class="lede">
+      Dua syarat tak bisa ditawar: masyarakat tak terbebani, pendapatan daerah
+      tak turun. Geser parameter di bawah untuk mencari titik temunya.
+    </p>
+    <div class="target-card">
+      <span class="label">Pendapatan PKB yang Harus Tergantikan</span>
+      <span class="value">Rp 6,2 T / tahun  ≈  Rp 17 M / hari</span>
+    </div>
+  </header>
+
+  <!-- Komposisi -->
+  <section>
+    <div class="section-head">
+      <span class="section-num">i.</span>
+      <span class="section-title">Komposisi Armada Terdaftar</span>
+      <span class="section-rule"></span>
+    </div>
+    <div class="composition" id="composition"></div>
+  </section>
+
+  <!-- Kalkulator -->
+  <section>
+    <div class="section-head">
+      <span class="section-num">ii.</span>
+      <span class="section-title">Atur Lalu Lintas Harian &amp; Tarif</span>
+      <span class="section-rule"></span>
+    </div>
+    <div class="calc-grid" id="calcGrid"></div>
+    <div class="presets" id="presets">
+      <button class="preset-btn" data-preset="balanced">⚖  Berimbang</button>
+      <button class="preset-btn" data-preset="truk">🚛  Beban di Truk</button>
+      <button class="preset-btn" data-preset="mobil">🚗  Beban di Mobil</button>
+      <button class="preset-btn" data-preset="motor-free">🛵  Motor Gratis</button>
+      <button class="preset-btn" data-preset="flat">📏  Tarif Seragam</button>
+    </div>
+  </section>
+
+  <!-- Hasil -->
+  <section>
+    <div class="section-head">
+      <span class="section-num">iii.</span>
+      <span class="section-title">Proyeksi Pendapatan</span>
+      <span class="section-rule"></span>
+    </div>
+    <div class="results">
+
+      <div class="headline-row">
+        <div class="headline-block">
+          <div class="row">
+            <span class="lbl">Per Hari</span>
+            <span class="pct" id="dailyPct">0%</span>
+          </div>
+          <div class="big" id="dailyVal">Rp 0</div>
+          <div class="target-ref">vs target <strong>Rp 17,0 M</strong></div>
+          <div class="progress"><div class="fill" id="dailyFill" style="width:0%"></div></div>
+        </div>
+        <div class="headline-block">
+          <div class="row">
+            <span class="lbl">Per Tahun</span>
+            <span class="pct" id="yearlyPct">0%</span>
+          </div>
+          <div class="big" id="yearlyVal">Rp 0</div>
+          <div class="target-ref">vs target <strong>Rp 6,2 T</strong></div>
+          <div class="progress"><div class="fill" id="yearlyFill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="comp-bar-wrap">
+        <span class="lbl">Distribusi Beban Pendapatan</span>
+        <div class="comp-bar" id="compBar"></div>
+        <div class="comp-legend" id="compLegend"></div>
+      </div>
+
+      <div class="verdict" id="verdict">Geser slider untuk memulai simulasi.</div>
+
+    </div>
+  </section>
+
+  <!-- Notes -->
+  <section>
+    <div class="section-head">
+      <span class="section-num">iv.</span>
+      <span class="section-title">Catatan Metodologi</span>
+      <span class="section-rule"></span>
+    </div>
+    <div class="notes">
+      <div class="formula">
+        P<sub>harian</sub>  =  Σ  <span class="var">n<sub>i</sub></span> · <span class="var">LHR<sub>i</sub></span> · <span class="var">T<sub>i</sub></span>
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        P<sub>tahunan</sub>  =  P<sub>harian</sub> × 365
+      </div>
+      <p>
+        <strong>n<sub>i</sub></strong> = jumlah kendaraan jenis <em>i</em> yang terdaftar.
+        <strong>LHR<sub>i</sub></strong> = persentase armada yang melintas titik berbayar per hari
+        (proxy untuk Lalu-Lintas Harian Rata-rata). <strong>T<sub>i</sub></strong> = tarif sekali lintas.
+      </p>
+      <p>
+        <strong>Insight kunci:</strong> jumlah kendaraan ≠ jumlah lintasan. Sepeda motor 86,5% dari armada,
+        tapi tak semuanya melintas tiap hari. LHR adalah variabel kebijakan yang dapat dikalibrasi
+        oleh titik penempatan gerbang.
+      </p>
+      <p class="small">
+        Sumber data PKB: kutipan target PAD daerah (PKB Rp 6,2 T, BBNKB Rp 3,5 T) sebagaimana
+        tampil pada catatan analisis. Angka LHR pada kalkulator adalah parameter eksploratif,
+        bukan hasil observasi lalu-lintas riil.
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// ───────────────────────────────────────────────────────────
+//  Data
+// ───────────────────────────────────────────────────────────
+const VEHICLES = [
+  { key: 'motor', name: 'Sepeda Motor',    reg: 24260590, pct: 86.5, color: '#fbbf24' },
+  { key: 'mobil', name: 'Mobil Penumpang', reg:  2980773, pct: 10.6, color: '#60a5fa' },
+  { key: 'truk',  name: 'Truk',            reg:   779518, pct:  2.8, color: '#f87171' },
+  { key: 'bus',   name: 'Bus',             reg:    36679, pct:  0.1, color: '#c4b5fd' }
+];
+
+const DAILY_TARGET  = 17_000_000_000;
+const YEARLY_TARGET = 6_200_000_000_000;
+
+const TARIFF_MAX = { motor: 5000, mobil: 30000, truk: 60000, bus: 30000 };
+
+// Default preset: balanced, hits ~17 M/day
+const BALANCED = {
+  motor: { lhr: 25, tarif: 300 },
+  mobil: { lhr: 55, tarif: 5500 },
+  truk:  { lhr: 75, tarif: 11000 },
+  bus:   { lhr:  0, tarif: 0 }
+};
+
+const PRESETS = {
+  balanced: BALANCED,
+  truk: {
+    motor: { lhr: 10, tarif: 200 },
+    mobil: { lhr: 40, tarif: 3000 },
+    truk:  { lhr: 90, tarif: 22000 },
+    bus:   { lhr:  0, tarif: 0 }
+  },
+  mobil: {
+    motor: { lhr: 15, tarif: 200 },
+    mobil: { lhr: 70, tarif: 7000 },
+    truk:  { lhr: 50, tarif: 6000 },
+    bus:   { lhr:  0, tarif: 0 }
+  },
+  'motor-free': {
+    motor: { lhr:  0, tarif: 0 },
+    mobil: { lhr: 50, tarif: 7000 },
+    truk:  { lhr: 70, tarif: 12000 },
+    bus:   { lhr: 30, tarif: 3000 }
+  },
+  flat: {
+    // tarif seragam Rp 2000 / kendaraan, semua melintas 30%
+    motor: { lhr: 30, tarif: 2000 },
+    mobil: { lhr: 30, tarif: 2000 },
+    truk:  { lhr: 30, tarif: 2000 },
+    bus:   { lhr: 30, tarif: 2000 }
+  }
+};
+
+const state = JSON.parse(JSON.stringify(BALANCED));
+
+// ───────────────────────────────────────────────────────────
+//  Formatters
+// ───────────────────────────────────────────────────────────
+const idfix = s => s.replace('.', ',');
+
+function fmtRp(n) {
+  if (n >= 1e12) return `Rp ${idfix((n/1e12).toFixed(2))} T`;
+  if (n >= 1e9)  return `Rp ${idfix((n/1e9).toFixed(2))} M`;
+  if (n >= 1e6)  return `Rp ${idfix((n/1e6).toFixed(1))} jt`;
+  return `Rp ${Math.round(n).toLocaleString('id-ID')}`;
+}
+function fmtRpFlat(n) { return `Rp ${Math.round(n).toLocaleString('id-ID')}`; }
+function fmtNum(n) {
+  if (n >= 1e6) return idfix((n/1e6).toFixed(2)) + ' jt';
+  if (n >= 1e3) return idfix((n/1e3).toFixed(1)) + ' rb';
+  return Math.round(n).toLocaleString('id-ID');
+}
+function fmtPct(n, d = 1) { return idfix(n.toFixed(d)) + '%'; }
+
+// ───────────────────────────────────────────────────────────
+//  Render: composition
+// ───────────────────────────────────────────────────────────
+function renderComposition() {
+  document.getElementById('composition').innerHTML = VEHICLES.map(v => {
+    const m = (v.reg / 1e6);
+    const display = m >= 1
+      ? `${idfix(m.toFixed(2))}<span class="unit">jt</span>`
+      : `${(v.reg/1e3).toFixed(0)}<span class="unit">rb</span>`;
+    return `
+      <div class="comp-item ${v.key}">
+        <div class="comp-name">${v.name}</div>
+        <div class="comp-count">${display}</div>
+        <div class="comp-pct">${fmtPct(v.pct)}</div>
+      </div>`;
+  }).join('');
+}
+
+// ───────────────────────────────────────────────────────────
+//  Render: calculator cards
+// ───────────────────────────────────────────────────────────
+function renderCalc() {
+  document.getElementById('calcGrid').innerHTML = VEHICLES.map(v => `
+    <div class="calc-card ${v.key}">
+      <div class="card-head">
+        <div>
+          <div class="card-title">${v.name}</div>
+          <div class="card-sub">${v.reg.toLocaleString('id-ID')} unit · ${fmtPct(v.pct)}</div>
+        </div>
+        <div class="card-tag">${v.key.toUpperCase()}</div>
+      </div>
+
+      <div class="input-row">
+        <div class="input-label">
+          <span class="lbl">LHR · % melintas/hari</span>
+          <span class="val" id="${v.key}-lhrVal">${state[v.key].lhr}%</span>
+        </div>
+        <input type="range" min="0" max="100" step="1" value="${state[v.key].lhr}"
+               data-v="${v.key}" data-p="lhr">
+      </div>
+
+      <div class="input-row">
+        <div class="input-label">
+          <span class="lbl">Tarif per Lintasan</span>
+          <span class="val" id="${v.key}-tarifVal">${fmtRpFlat(state[v.key].tarif)}</span>
+        </div>
+        <input type="range" min="0" max="${TARIFF_MAX[v.key]}" step="100" value="${state[v.key].tarif}"
+               data-v="${v.key}" data-p="tarif">
+      </div>
+
+      <div class="card-output">
+        <div class="out">
+          <span class="lbl">Lintasan/hari</span>
+          <span class="val muted" id="${v.key}-cross">0</span>
+        </div>
+        <div class="out">
+          <span class="lbl">Pendapatan/hari</span>
+          <span class="val" id="${v.key}-rev">Rp 0</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('input[type="range"]').forEach(inp => {
+    inp.addEventListener('input', e => {
+      state[e.target.dataset.v][e.target.dataset.p] = parseInt(e.target.value);
+      recalc();
+    });
+  });
+}
+
+// ───────────────────────────────────────────────────────────
+//  Recalc
+// ───────────────────────────────────────────────────────────
+function recalc() {
+  let totalDay = 0;
+  const contrib = {};
+
+  VEHICLES.forEach(v => {
+    const s = state[v.key];
+    const crossings = v.reg * (s.lhr / 100);
+    const rev = crossings * s.tarif;
+    contrib[v.key] = rev;
+    totalDay += rev;
+
+    document.getElementById(`${v.key}-lhrVal`).textContent = `${s.lhr}%`;
+    document.getElementById(`${v.key}-tarifVal`).textContent = fmtRpFlat(s.tarif);
+    document.getElementById(`${v.key}-cross`).textContent = fmtNum(crossings);
+    document.getElementById(`${v.key}-rev`).textContent = fmtRp(rev);
+  });
+
+  const totalYear = totalDay * 365;
+  document.getElementById('dailyVal').textContent  = fmtRp(totalDay);
+  document.getElementById('yearlyVal').textContent = fmtRp(totalYear);
+
+  const dPct = (totalDay  / DAILY_TARGET)  * 100;
+  const yPct = (totalYear / YEARLY_TARGET) * 100;
+
+  document.getElementById('dailyPct').textContent  = fmtPct(dPct, 1);
+  document.getElementById('yearlyPct').textContent = fmtPct(yPct, 1);
+
+  const dFill = document.getElementById('dailyFill');
+  const yFill = document.getElementById('yearlyFill');
+  dFill.style.width = `${Math.min(100, dPct)}%`;
+  yFill.style.width = `${Math.min(100, yPct)}%`;
+
+  const col = pct => {
+    if (pct < 80)  return getCSS('--warn');
+    if (pct <= 120) return getCSS('--ok');
+    return getCSS('--over');
+  };
+  dFill.style.background = col(dPct);
+  yFill.style.background = col(yPct);
+  document.getElementById('dailyPct').style.color  = col(dPct);
+  document.getElementById('yearlyPct').style.color = col(yPct);
+
+  renderCompBar(contrib, totalDay);
+  renderVerdict(dPct, contrib, totalDay);
+}
+
+function getCSS(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+// ───────────────────────────────────────────────────────────
+//  Composition bar
+// ───────────────────────────────────────────────────────────
+function renderCompBar(contrib, total) {
+  const bar = document.getElementById('compBar');
+  const leg = document.getElementById('compLegend');
+
+  if (total === 0) {
+    bar.innerHTML = `<div style="width:100%;display:flex;align-items:center;justify-content:center;color:var(--ink-dim);font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;">— TIDAK ADA PENDAPATAN —</div>`;
+    leg.innerHTML = '';
+    return;
+  }
+
+  bar.innerHTML = VEHICLES.map(v => {
+    const p = (contrib[v.key] / total) * 100;
+    if (p === 0) return '';
+    const label = p >= 8 ? fmtPct(p, 0) : '';
+    return `<div class="comp-seg" style="width:${p}%;background:${v.color};" title="${v.name}: ${fmtPct(p,1)}">${label}</div>`;
+  }).join('');
+
+  leg.innerHTML = VEHICLES.map(v => {
+    const p = (contrib[v.key] / total) * 100;
+    return `
+      <div class="legend-item">
+        <span class="legend-dot" style="background:${v.color};"></span>
+        ${v.name}<span class="pct">${fmtPct(p, 1)}</span>
+      </div>`;
+  }).join('');
+}
+
+// ───────────────────────────────────────────────────────────
+//  Verdict (mini editorial line)
+// ───────────────────────────────────────────────────────────
+function renderVerdict(dPct, contrib, total) {
+  const v = document.getElementById('verdict');
+  v.classList.remove('ok', 'warn', 'over');
+
+  if (total === 0) {
+    v.textContent = 'Geser slider untuk memulai simulasi.';
+    return;
+  }
+
+  const motorShare = (contrib.motor / total) * 100;
+  let cls = '', msg = '';
+
+  if (dPct < 80) {
+    cls = 'warn';
+    msg = `Pendapatan masih <strong>${fmtPct(dPct,0)}</strong> dari target. Naikkan tarif atau LHR untuk mencapai Rp 17 M/hari.`;
+  } else if (dPct <= 120) {
+    cls = 'ok';
+    if (motorShare > 50) {
+      msg = `Target tercapai (<strong>${fmtPct(dPct,0)}</strong>), tapi <strong>${fmtPct(motorShare,0)}</strong> beban di sepeda motor — perhatikan keadilan distribusi.`;
+    } else {
+      msg = `Target tercapai pada <strong>${fmtPct(dPct,0)}</strong>. Distribusi beban tampak proporsional.`;
+    }
+  } else {
+    cls = 'over';
+    msg = `Pendapatan <strong>${fmtPct(dPct,0)}</strong> dari target — terlalu memberatkan. Pertimbangkan turunkan tarif.`;
+  }
+
+  v.classList.add(cls);
+  v.innerHTML = msg;
+}
+
+// ───────────────────────────────────────────────────────────
+//  Presets
+// ───────────────────────────────────────────────────────────
+document.getElementById('presets').addEventListener('click', e => {
+  const btn = e.target.closest('.preset-btn');
+  if (!btn) return;
+  const p = PRESETS[btn.dataset.preset];
+  if (!p) return;
+  Object.keys(p).forEach(k => {
+    state[k] = { ...p[k] };
+    document.querySelector(`input[data-v="${k}"][data-p="lhr"]`).value   = p[k].lhr;
+    document.querySelector(`input[data-v="${k}"][data-p="tarif"]`).value = p[k].tarif;
+  });
+  recalc();
+});
+
+// ───────────────────────────────────────────────────────────
+//  Init
+// ───────────────────────────────────────────────────────────
+renderComposition();
+renderCalc();
+recalc();
+</script>
+</body>
+</html>
